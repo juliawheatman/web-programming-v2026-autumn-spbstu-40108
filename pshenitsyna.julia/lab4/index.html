@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Управление каналами</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Управление каналами</h1>
+
+    <section class="panel">
+      <h2>Создать канал</h2>
+      <form id="channel-form">
+        <input id="channel-name" type="text" placeholder="Название канала" required>
+        <button type="submit">Добавить канал</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Управление подписчиками</h2>
+      <div class="forms">
+        <form id="subscriber-form">
+          <h3>Добавить подписчика</h3>
+          <select id="add-channel-select" required></select>
+          <input id="subscriber-name" type="text" placeholder="Имя подписчика" required>
+          <button type="submit">Добавить подписчика</button>
+        </form>
+
+        <form id="remove-subscriber-form">
+          <h3>Удалить подписчика</h3>
+          <select id="remove-channel-select" required></select>
+          <input id="remove-subscriber-name" type="text" placeholder="Имя подписчика" required>
+          <button class="delete" type="submit">Удалить подписчика</button>
+        </form>
+      </div>
+      <p id="message" class="message" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>Список каналов</h2>
+      <div id="channel-list" class="channel-list"></div>
+    </section>
+
+    <section class="stats">
+      <h2>Статистика</h2>
+      <div id="statistics"></div>
+    </section>
+  </main>
+  <script src="script.js" defer></script>
+</body>
+</html>
