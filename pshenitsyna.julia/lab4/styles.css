@@ -1,51 +1,106 @@
-* { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 30px;
-      font-family: Arial, sans-serif;
-      background: #f3f5f9;
-      color: #202433;
-    }
-    .container { max-width: 1100px; margin: 0 auto; }
-    h1, h2 { color: #26345c; }
-    .panel, .channel-card, .stats {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 3px 12px rgba(0,0,0,.06);
-    }
-    .forms {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-    input, select, button {
-      width: 100%;
-      padding: 10px 12px;
-      margin: 6px 0;
-      border: 1px solid #ccd2df;
-      border-radius: 7px;
-      font-size: 15px;
-    }
-    button {
-      border: 0;
-      background: #435fc7;
-      color: white;
-      cursor: pointer;
-    }
-    button:hover { background: #304ba9; }
-    button.delete { background: #bd4050; }
-    button.delete:hover { background: #982e3c; }
-    .channel-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-    .channel-card { margin: 0; }
-    .channel-card h3 { margin-top: 0; }
-    .muted { color: #667085; }
-    .subscriber-list { padding-left: 20px; min-height: 24px; }
-    .message { min-height: 22px; font-weight: bold; color: #304ba9; }
-    .stats p { margin: 8px 0; }
-    @media (max-width: 600px) { body { padding: 14px; } }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 30px;
+  font-family: Arial, sans-serif;
+  background: #f3f5f9;
+  color: #202433;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+h1,
+h2 {
+  color: #26345c;
+}
+
+.panel,
+.channel-card,
+.stats {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 6%);
+}
+
+.forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+input,
+select,
+button {
+  width: 100%;
+  padding: 10px 12px;
+  margin: 6px 0;
+  border: 1px solid #ccd2df;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+button {
+  border: 0;
+  background: #435fc7;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #304ba9;
+}
+
+.delete {
+  background: #bd4050;
+}
+
+.delete:hover {
+  background: #982e3c;
+}
+
+.channel-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.channel-card {
+  margin: 0;
+}
+
+.channel-card h3 {
+  margin-top: 0;
+}
+
+.muted {
+  color: #667085;
+}
+
+.subscriber-list {
+  padding-left: 20px;
+  min-height: 24px;
+}
+
+.message {
+  min-height: 22px;
+  font-weight: bold;
+  color: #304ba9;
+}
+
+.stats p {
+  margin: 8px 0;
+}
+
+@media (width <= 600px) {
+  body {
+    padding: 14px;
+  }
+}

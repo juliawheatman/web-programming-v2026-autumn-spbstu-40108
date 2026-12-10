@@ -1,214 +1,248 @@
-
 export class Channel {
-    constructor(id, name, subscribers = []) {
-        this.id = id;
-        this.name = name;
-        this.subscribers = subscribers;
+  constructor(id, name, subscribers = []) {
+    this.id = id;
+    this.name = name;
+    this.subscribers = subscribers;
+  }
+
+  addSubscriber(name) {
+    const normalizedName = String(name).trim();
+
+    if (!normalizedName) {
+      return false;
     }
 
-    addSubscriber(name) {
-        const normalizedName = name.trim();
-        if (!normalizedName) return false;
+    const alreadyExists = this.subscribers.some(
+      (subscriber) => subscriber.toLowerCase() === normalizedName.toLowerCase(),
+    );
 
-        const alreadyExists = this.subscribers.some(
-            subscriber => subscriber.toLowerCase() === normalizedName.toLowerCase()
-        );
-
-        if (alreadyExists) return false;
-
-        this.subscribers.push(normalizedName);
-        return true;
+    if (alreadyExists) {
+      return false;
     }
 
-    removeSubscriber(name) {
-        const index = this.subscribers.findIndex(
-            subscriber => subscriber.toLowerCase() === name.trim().toLowerCase()
-        );
+    this.subscribers.push(normalizedName);
+    return true;
+  }
 
-        if (index === -1) return false;
+  removeSubscriber(name) {
+    const normalizedName = String(name).trim().toLowerCase();
+    const index = this.subscribers.findIndex(
+      (subscriber) => subscriber.toLowerCase() === normalizedName,
+    );
 
-        this.subscribers.splice(index, 1);
-        return true;
+    if (index === -1) {
+      return false;
     }
 
-    get subscriberCount() {
-        return this.subscribers.length;
+    this.subscribers.splice(index, 1);
+    return true;
+  }
+
+  get subscriberCount() {
+    return this.subscribers.length;
+  }
+}
+
+export function groupChannelsBySubscriberCount(channels) {
+  return channels.reduce((groups, channel) => {
+    const count = channel.subscriberCount;
+
+    if (!groups[count]) {
+      groups[count] = [];
     }
+
+    groups[count].push(channel.name);
+
+    return groups;
+  }, {});
+}
+
+export function getUniqueSubscribers(channels) {
+  return [...new Set(channels.flatMap((channel) => channel.subscribers))];
+}
+
+export function getChannelsBySubscriber(channels, name) {
+  const normalizedName = String(name).trim().toLowerCase();
+
+  return channels.filter((channel) =>
+    channel.subscribers.some(
+      (subscriber) => subscriber.toLowerCase() === normalizedName,
+    ),
+  );
+}
+
+export function groupSubscribersByChannels(channels) {
+  return channels.reduce((groups, channel) => {
+    channel.subscribers.forEach((subscriber) => {
+      if (!groups[subscriber]) {
+        groups[subscriber] = [];
+      }
+
+      groups[subscriber].push(channel.name);
+    });
+
+    return groups;
+  }, {});
+}
+
+// Каналы с максимальным количеством подписчиков
+export function getMostPopularChannels(channels) {
+  if (channels.length === 0) {
+    return [];
+  }
+
+  const maxCount = Math.max(
+    ...channels.map((channel) => channel.subscriberCount),
+  );
+
+  return channels.filter((channel) => channel.subscriberCount === maxCount);
+}
+
+const DELAY_MS = 300;
+
+function runAsync(action) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      try {
+        resolve(action());
+      } catch (error) {
+        reject(error);
+      }
+    }, DELAY_MS);
+  });
 }
 
 export class ChannelManager {
-    constructor(channels = []) {
-        this.channels = channels;
-    }
+  constructor(channels = []) {
+    this.channels = channels;
+  }
 
-    getNextId() {
-        return this.channels.length
-            ? Math.max(...this.channels.map(channel => channel.id)) + 1
-            : 1;
-    }
+  getNextId() {
+    return this.channels.length
+      ? Math.max(...this.channels.map((channel) => channel.id)) + 1
+      : 1;
+  }
 
-    addChannel(name) {
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                const cleanName = name.trim();
+  addChannel(name, id) {
+    return runAsync(() => {
+      const cleanName = String(name).trim();
 
-                if (!cleanName) {
-                    reject(new Error("Введите название канала."));
-                    return;
-                }
+      if (!cleanName) {
+        throw new Error("Введите название канала.");
+      }
 
-                const channelExists = this.channels.some(
-                    channel => channel.name.toLowerCase() === cleanName.toLowerCase()
-                );
+      const hasId = id !== undefined && id !== null && String(id).trim() !== "";
+      const channelId = hasId ? Number(id) : this.getNextId();
 
-                if (channelExists) {
-                    reject(new Error("Канал с таким названием уже существует."));
-                    return;
-                }
+      if (!Number.isInteger(channelId) || channelId < 1) {
+        throw new Error("ID должен быть положительным целым числом.");
+      }
 
-                const channel = new Channel(this.getNextId(), cleanName);
-                this.channels.push(channel);
-                resolve(channel);
-            }, 300);
-        });
-    }
+      if (this.channels.some((channel) => channel.id === channelId)) {
+        throw new Error("Канал с таким ID уже существует.");
+      }
 
-    removeChannel(id) {
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                const index = this.channels.findIndex(
-                    channel => channel.id === id
-                );
+      const nameExists = this.channels.some(
+        (channel) => channel.name.toLowerCase() === cleanName.toLowerCase(),
+      );
 
-                if (index === -1) {
-                    reject(new Error("Канал не найден."));
-                    return;
-                }
+      if (nameExists) {
+        throw new Error("Канал с таким названием уже существует.");
+      }
 
-                const removedChannel = this.channels.splice(index, 1)[0];
-                resolve(removedChannel);
-            }, 300);
-        });
-    }
+      const channel = new Channel(channelId, cleanName);
+      this.channels.push(channel);
 
-    addSubscriber(channelId, name) {
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                const channel = this.channels.find(
-                    item => item.id === channelId
-                );
+      return channel;
+    });
+  }
 
-                if (!channel) {
-                    reject(new Error("Канал не найден."));
-                    return;
-                }
+  removeChannel(id) {
+    return runAsync(() => {
+      const index = this.channels.findIndex((channel) => channel.id === id);
 
-                if (!channel.addSubscriber(name)) {
-                    reject(new Error("Подписчик уже есть в канале или имя пустое."));
-                    return;
-                }
+      if (index === -1) {
+        throw new Error("Канал не найден.");
+      }
 
-                resolve(channel);
-            }, 300);
-        });
-    }
+      return this.channels.splice(index, 1)[0];
+    });
+  }
 
-    removeSubscriber(channelId, name) {
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                const channel = this.channels.find(
-                    item => item.id === channelId
-                );
+  addSubscriber(channelId, name) {
+    return runAsync(() => {
+      const channel = this.channels.find((item) => item.id === channelId);
 
-                if (!channel) {
-                    reject(new Error("Канал не найден."));
-                    return;
-                }
+      if (!channel) {
+        throw new Error("Канал не найден.");
+      }
 
-                if (!channel.removeSubscriber(name)) {
-                    reject(new Error("Такой подписчик не найден."));
-                    return;
-                }
+      if (!channel.addSubscriber(name)) {
+        throw new Error("Подписчик уже есть в канале или имя пустое.");
+      }
 
-                resolve(channel);
-            }, 300);
-        });
-    }
+      return channel;
+    });
+  }
 
-    groupChannelsBySubscriberCount() {
-        return this.channels.reduce((groups, channel) => {
-            const count = channel.subscriberCount;
+  removeSubscriber(channelId, name) {
+    return runAsync(() => {
+      const channel = this.channels.find((item) => item.id === channelId);
 
-            if (!groups[count]) groups[count] = [];
+      if (!channel) {
+        throw new Error("Канал не найден.");
+      }
 
-            groups[count].push(channel.name);
+      if (!channel.removeSubscriber(name)) {
+        throw new Error("Такой подписчик не найден.");
+      }
 
-            return groups;
-        }, {});
-    }
+      return channel;
+    });
+  }
 
-    getUniqueSubscribers() {
-        return [...new Set(
-            this.channels.flatMap(channel => channel.subscribers)
-        )];
-    }
+  groupChannelsBySubscriberCount() {
+    return groupChannelsBySubscriberCount(this.channels);
+  }
 
-    getChannelsBySubscriber(name) {
-        return this.channels.filter(channel =>
-            channel.subscribers.some(
-                subscriber => subscriber.toLowerCase() === name.trim().toLowerCase()
-            )
-        );
-    }
+  getUniqueSubscribers() {
+    return getUniqueSubscribers(this.channels);
+  }
 
-    groupSubscribersByChannels() {
-        return this.channels.reduce((groups, channel) => {
-            channel.subscribers.forEach(subscriber => {
-                if (!groups[subscriber]) groups[subscriber] = [];
+  getChannelsBySubscriber(name) {
+    return getChannelsBySubscriber(this.channels, name);
+  }
 
-                groups[subscriber].push(channel.name);
-            });
+  groupSubscribersByChannels() {
+    return groupSubscribersByChannels(this.channels);
+  }
 
-            return groups;
-        }, {});
-    }
-
-    getMostPopularChannels() {
-        if (this.channels.length === 0) return [];
-
-        const maxCount = Math.max(
-            ...this.channels.map(channel => channel.subscriberCount)
-        );
-
-        return this.channels.filter(
-            channel => channel.subscriberCount === maxCount
-        );
-    }
+  getMostPopularChannels() {
+    return getMostPopularChannels(this.channels);
+  }
 }
 
-// Загрузка каналов из localStorage
+const STORAGE_KEY = "channels";
+
 export function loadChannels() {
-    const savedData = localStorage.getItem("channels");
+  try {
+    const savedData = localStorage.getItem(STORAGE_KEY);
 
     if (savedData) {
-        const parsedData = JSON.parse(savedData);
-
-        return parsedData.map(
-            item => new Channel(item.id, item.name, item.subscribers)
-        );
+      return JSON.parse(savedData).map(
+        (item) => new Channel(item.id, item.name, item.subscribers),
+      );
     }
+  } catch {
+  }
 
-    return [
-        new Channel(1, "JavaScript", ["Анна", "Иван", "Мария"]),
-        new Channel(2, "Веб-разработка", ["Иван", "Олег"]),
-        new Channel(3, "Новости IT", ["Мария", "Олег", "Анна", "Пётр"])
-    ];
+  return [
+    new Channel(1, "JavaScript", ["Анна", "Иван", "Мария"]),
+    new Channel(2, "Веб-разработка", ["Иван", "Олег"]),
+    new Channel(3, "Новости IT", ["Мария", "Олег", "Анна", "Пётр"]),
+  ];
 }
 
-// Сохранение каналов в localStorage
 export function saveChannels(manager) {
-    localStorage.setItem(
-        "channels",
-        JSON.stringify(manager.channels)
-    );
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(manager.channels));
 }
