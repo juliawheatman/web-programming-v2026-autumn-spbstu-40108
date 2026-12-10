@@ -1,7 +1,10 @@
+
 import { ChannelManager, loadChannels, saveChannels } from "./model.js";
 
+// Создаём менеджер каналов
 const manager = new ChannelManager(loadChannels());
 
+// Вывод сообщения пользователю
 function showMessage(text, isError = false) {
   const message = document.getElementById("message");
 
@@ -9,6 +12,7 @@ function showMessage(text, isError = false) {
   message.style.color = isError ? "#bd4050" : "#304ba9";
 }
 
+// Отображение карточек каналов
 function renderChannels() {
   const list = document.getElementById("channel-list");
   const addSelect = document.getElementById("add-channel-select");
@@ -21,7 +25,7 @@ function renderChannels() {
   manager.channels.forEach((channel) => {
     const card = document.createElement("article");
     card.className = "channel-card";
-    card.dataset.testid = "entity-item";
+    card.dataset.testid = "entity-card";
     card.dataset.id = channel.id;
 
     const title = document.createElement("h3");
@@ -50,7 +54,7 @@ function renderChannels() {
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "delete";
-    deleteButton.dataset.testid = "delete-button";
+    deleteButton.dataset.testid = "entity-delete";
     deleteButton.textContent = "Удалить канал";
 
     deleteButton.addEventListener("click", async () => {
@@ -87,6 +91,7 @@ function renderChannels() {
   renderStatistics();
 }
 
+// Отображение статистики
 function renderStatistics() {
   const output = document.getElementById("statistics");
 
@@ -161,6 +166,7 @@ document
     }
   });
 
+// Добавление подписчика
 document
   .getElementById("subscriber-form")
   .addEventListener("submit", async (event) => {
@@ -186,6 +192,7 @@ document
     }
   });
 
+// Удаление подписчика
 document
   .getElementById("remove-subscriber-form")
   .addEventListener("submit", async (event) => {
@@ -211,4 +218,5 @@ document
     }
   });
 
+// Первоначальное отображение
 renderChannels();

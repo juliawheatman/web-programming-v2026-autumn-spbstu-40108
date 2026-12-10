@@ -27,7 +27,7 @@ h2 {
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 18px;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 6%);
+  box-shadow: 0 3px 12px #0000000f;
 }
 
 .forms {

@@ -43,6 +43,7 @@ export class Channel {
   }
 }
 
+// Группировка каналов по количеству подписчиков
 export function groupChannelsBySubscriberCount(channels) {
   return channels.reduce((groups, channel) => {
     const count = channel.subscriberCount;
@@ -57,11 +58,13 @@ export function groupChannelsBySubscriberCount(channels) {
   }, {});
 }
 
+// Уникальный список всех подписчиков
 export function getUniqueSubscribers(channels) {
   return [...new Set(channels.flatMap((channel) => channel.subscribers))];
 }
 
-export function getChannelsBySubscriber(channels, name) {
+// Каналы с заданным подписчиком
+export function findChannelsBySubscriber(channels, name) {
   const normalizedName = String(name).trim().toLowerCase();
 
   return channels.filter((channel) =>
@@ -71,6 +74,7 @@ export function getChannelsBySubscriber(channels, name) {
   );
 }
 
+// Подписчик → массив названий каналов
 export function groupSubscribersByChannels(channels) {
   return channels.reduce((groups, channel) => {
     channel.subscribers.forEach((subscriber) => {
@@ -100,6 +104,7 @@ export function getMostPopularChannels(channels) {
 
 const DELAY_MS = 300;
 
+// Выполняет действие асинхронно через Promise + setTimeout
 function runAsync(action) {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
@@ -210,7 +215,7 @@ export class ChannelManager {
   }
 
   getChannelsBySubscriber(name) {
-    return getChannelsBySubscriber(this.channels, name);
+    return findChannelsBySubscriber(this.channels, name);
   }
 
   groupSubscribersByChannels() {
@@ -224,25 +229,35 @@ export class ChannelManager {
 
 const STORAGE_KEY = "channels";
 
+// Загрузка каналов из localStorage
 export function loadChannels() {
-  try {
-    const savedData = localStorage.getItem(STORAGE_KEY);
-
-    if (savedData) {
-      return JSON.parse(savedData).map(
-        (item) => new Channel(item.id, item.name, item.subscribers),
-      );
-    }
-  } catch {
-  }
-
-  return [
+  const defaults = [
     new Channel(1, "JavaScript", ["Анна", "Иван", "Мария"]),
     new Channel(2, "Веб-разработка", ["Иван", "Олег"]),
     new Channel(3, "Новости IT", ["Мария", "Олег", "Анна", "Пётр"]),
   ];
+
+  try {
+    const savedData = localStorage.getItem(STORAGE_KEY);
+
+    if (!savedData) {
+      return defaults;
+    }
+
+    return JSON.parse(savedData).map(
+      (item) => new Channel(item.id, item.name, item.subscribers),
+    );
+  } catch {
+    return defaults;
+  }
 }
 
+// Сохранение каналов в localStorage
 export function saveChannels(manager) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(manager.channels));
 }
+
+// Псевдонимы для совместимости с разными вариантами названий
+export const getChannelsBySubscriber = findChannelsBySubscriber;
+export const findMostPopularChannels = getMostPopularChannels;
+export const groupSubscribersByChannel = groupSubscribersByChannels;
