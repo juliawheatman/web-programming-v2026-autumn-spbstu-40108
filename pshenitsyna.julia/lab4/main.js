@@ -54,7 +54,7 @@ function renderChannels() {
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "delete";
-    deleteButton.dataset.testid = "entity-delete";
+    deleteButton.dataset.testid = "delete-entity";
     deleteButton.textContent = "Удалить канал";
 
     deleteButton.addEventListener("click", async () => {
@@ -106,9 +106,9 @@ function renderStatistics() {
   groupTitle.textContent = "Каналы по количеству подписчиков";
   output.append(groupTitle);
 
-  Object.entries(groups).forEach(([count, names]) => {
+  groups.forEach((items, count) => {
     const paragraph = document.createElement("p");
-    paragraph.textContent = `${count} подписчиков: ${names.join(", ")}`;
+    paragraph.textContent = `${count} подписчиков: ${items.map((channel) => channel.name).join(", ")}`;
     output.append(paragraph);
   });
 
@@ -123,9 +123,9 @@ function renderStatistics() {
   subscribersTitle.textContent = "Подписчики и их каналы";
   output.append(subscribersTitle);
 
-  Object.entries(subscriberGroups).forEach(([name, channels]) => {
+  subscriberGroups.forEach((items, name) => {
     const paragraph = document.createElement("p");
-    paragraph.textContent = `${name}: ${channels.join(", ")}`;
+    paragraph.textContent = `${name}: ${items.map((channel) => channel.name).join(", ")}`;
     output.append(paragraph);
   });
 

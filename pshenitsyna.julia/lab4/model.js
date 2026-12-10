@@ -1,3 +1,4 @@
+
 export class Channel {
   constructor(id, name, subscribers = []) {
     this.id = id;
@@ -43,19 +44,21 @@ export class Channel {
   }
 }
 
-// Группировка каналов по количеству подписчиков
+// Группировка каналов по количеству подписчиков: количество → массив каналов
 export function groupChannelsBySubscriberCount(channels) {
-  return channels.reduce((groups, channel) => {
+  const groups = new Map();
+
+  channels.forEach((channel) => {
     const count = channel.subscriberCount;
 
-    if (!groups[count]) {
-      groups[count] = [];
+    if (!groups.has(count)) {
+      groups.set(count, []);
     }
 
-    groups[count].push(channel.name);
+    groups.get(count).push(channel);
+  });
 
-    return groups;
-  }, {});
+  return groups;
 }
 
 // Уникальный список всех подписчиков
@@ -74,23 +77,25 @@ export function findChannelsBySubscriber(channels, name) {
   );
 }
 
-// Подписчик → массив названий каналов
-export function groupSubscribersByChannels(channels) {
-  return channels.reduce((groups, channel) => {
+// Подписчик → массив каналов
+export function groupSubscribersByChannel(channels) {
+  const groups = new Map();
+
+  channels.forEach((channel) => {
     channel.subscribers.forEach((subscriber) => {
-      if (!groups[subscriber]) {
-        groups[subscriber] = [];
+      if (!groups.has(subscriber)) {
+        groups.set(subscriber, []);
       }
 
-      groups[subscriber].push(channel.name);
+      groups.get(subscriber).push(channel);
     });
+  });
 
-    return groups;
-  }, {});
+  return groups;
 }
 
 // Каналы с максимальным количеством подписчиков
-export function getMostPopularChannels(channels) {
+export function findLargestChannels(channels) {
   if (channels.length === 0) {
     return [];
   }
@@ -219,11 +224,11 @@ export class ChannelManager {
   }
 
   groupSubscribersByChannels() {
-    return groupSubscribersByChannels(this.channels);
+    return groupSubscribersByChannel(this.channels);
   }
 
   getMostPopularChannels() {
-    return getMostPopularChannels(this.channels);
+    return findLargestChannels(this.channels);
   }
 }
 
@@ -259,5 +264,6 @@ export function saveChannels(manager) {
 
 // Псевдонимы для совместимости с разными вариантами названий
 export const getChannelsBySubscriber = findChannelsBySubscriber;
-export const findMostPopularChannels = getMostPopularChannels;
-export const groupSubscribersByChannel = groupSubscribersByChannels;
+export const getMostPopularChannels = findLargestChannels;
+export const findMostPopularChannels = findLargestChannels;
+export const groupSubscribersByChannels = groupSubscribersByChannel;
