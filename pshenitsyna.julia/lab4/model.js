@@ -1,4 +1,3 @@
-
 export class Channel {
   constructor(id, name, subscribers = []) {
     this.id = id;
@@ -138,18 +137,18 @@ export class ChannelManager {
       const cleanName = String(name).trim();
 
       if (!cleanName) {
-        throw new Error("Введите название канала.");
+        throw new Error('Введите название канала.');
       }
 
-      const hasId = id !== undefined && id !== null && String(id).trim() !== "";
+      const hasId = id !== undefined && id !== null && String(id).trim() !== '';
       const channelId = hasId ? Number(id) : this.getNextId();
 
       if (!Number.isInteger(channelId) || channelId < 1) {
-        throw new Error("ID должен быть положительным целым числом.");
+        throw new Error('ID должен быть положительным целым числом.');
       }
 
       if (this.channels.some((channel) => channel.id === channelId)) {
-        throw new Error("Канал с таким ID уже существует.");
+        throw new Error('Канал с таким ID уже существует.');
       }
 
       const nameExists = this.channels.some(
@@ -157,7 +156,7 @@ export class ChannelManager {
       );
 
       if (nameExists) {
-        throw new Error("Канал с таким названием уже существует.");
+        throw new Error('Канал с таким названием уже существует.');
       }
 
       const channel = new Channel(channelId, cleanName);
@@ -172,7 +171,7 @@ export class ChannelManager {
       const index = this.channels.findIndex((channel) => channel.id === id);
 
       if (index === -1) {
-        throw new Error("Канал не найден.");
+        throw new Error('Канал не найден.');
       }
 
       return this.channels.splice(index, 1)[0];
@@ -184,11 +183,11 @@ export class ChannelManager {
       const channel = this.channels.find((item) => item.id === channelId);
 
       if (!channel) {
-        throw new Error("Канал не найден.");
+        throw new Error('Канал не найден.');
       }
 
       if (!channel.addSubscriber(name)) {
-        throw new Error("Подписчик уже есть в канале или имя пустое.");
+        throw new Error('Подписчик уже есть в канале или имя пустое.');
       }
 
       return channel;
@@ -200,11 +199,11 @@ export class ChannelManager {
       const channel = this.channels.find((item) => item.id === channelId);
 
       if (!channel) {
-        throw new Error("Канал не найден.");
+        throw new Error('Канал не найден.');
       }
 
       if (!channel.removeSubscriber(name)) {
-        throw new Error("Такой подписчик не найден.");
+        throw new Error('Такой подписчик не найден.');
       }
 
       return channel;
@@ -232,14 +231,14 @@ export class ChannelManager {
   }
 }
 
-const STORAGE_KEY = "channels";
+const STORAGE_KEY = 'channels';
 
 // Загрузка каналов из localStorage
 export function loadChannels() {
   const defaults = [
-    new Channel(1, "JavaScript", ["Анна", "Иван", "Мария"]),
-    new Channel(2, "Веб-разработка", ["Иван", "Олег"]),
-    new Channel(3, "Новости IT", ["Мария", "Олег", "Анна", "Пётр"]),
+    new Channel(1, 'JavaScript', ['Анна', 'Иван', 'Мария']),
+    new Channel(2, 'Веб-разработка', ['Иван', 'Олег']),
+    new Channel(3, 'Новости IT', ['Мария', 'Олег', 'Анна', 'Пётр']),
   ];
 
   try {
