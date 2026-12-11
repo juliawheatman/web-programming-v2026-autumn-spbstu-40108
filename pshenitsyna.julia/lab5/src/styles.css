@@ -1,0 +1,101 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 30px;
+  font-family: Arial, sans-serif;
+  background: #f3f5f9;
+  color: #202433;
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.page-title {
+  margin-top: 0;
+  color: #26345c;
+}
+
+.book-list {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-card {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 3px 12px #0000000f;
+}
+
+.book-cover {
+  flex: none;
+  width: 120px;
+  height: 180px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.book-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-title {
+  margin: 0 0 10px;
+  color: #26345c;
+  font-size: 22px;
+}
+
+.book-description {
+  margin: 0;
+  overflow: hidden;
+  max-height: 1.6em;
+  line-height: 1.6;
+  transition: max-height 0.4s ease;
+}
+
+.toggle-button {
+  margin-top: 10px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #435fc7;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.toggle-button:hover {
+  background: #304ba9;
+}
+
+.toggle-button:focus-visible {
+  outline: 3px solid #9aa9ee;
+  outline-offset: 2px;
+}
+
+@media (width <= 600px) {
+  body {
+    padding: 14px;
+  }
+
+  .book-card {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-description {
+    transition: none;
+  }
+}
